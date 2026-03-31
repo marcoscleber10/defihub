@@ -1,0 +1,1083 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+<meta charset="UTF-8"/>
+<meta name="viewport" content="width=device-width, initial-scale=1.0"/>
+<title>DeFi Hub — StableYield · MundoDeFi · SuperDeFi</title>
+<link href="https://fonts.googleapis.com/css2?family=Space+Mono:wght@400;700&family=Syne:wght@400;600;700;800&display=swap" rel="stylesheet"/>
+<style>
+  :root {
+    --bg: #080c14;
+    --surface: #0d1320;
+    --surface2: #111827;
+    --border: #1e2d45;
+    --accent1: #00e5ff;
+    --accent2: #7c3aed;
+    --accent3: #10b981;
+    --accent4: #f59e0b;
+    --text: #e2e8f0;
+    --muted: #64748b;
+    --font-mono: 'Space Mono', monospace;
+    --font-sans: 'Syne', sans-serif;
+  }
+  * { box-sizing: border-box; margin: 0; padding: 0; }
+  body {
+    background: var(--bg);
+    color: var(--text);
+    font-family: var(--font-sans);
+    min-height: 100vh;
+    overflow-x: hidden;
+  }
+
+  /* ── BACKGROUND ── */
+  body::before {
+    content: '';
+    position: fixed; inset: 0;
+    background:
+      radial-gradient(ellipse 60% 40% at 10% 20%, rgba(0,229,255,.06) 0%, transparent 60%),
+      radial-gradient(ellipse 50% 50% at 90% 80%, rgba(124,58,237,.07) 0%, transparent 60%),
+      radial-gradient(ellipse 40% 40% at 50% 50%, rgba(16,185,129,.04) 0%, transparent 60%);
+    pointer-events: none; z-index: 0;
+  }
+
+  /* ── GRID OVERLAY ── */
+  body::after {
+    content: '';
+    position: fixed; inset: 0;
+    background-image: linear-gradient(rgba(0,229,255,.03) 1px, transparent 1px),
+                      linear-gradient(90deg, rgba(0,229,255,.03) 1px, transparent 1px);
+    background-size: 40px 40px;
+    pointer-events: none; z-index: 0;
+  }
+
+  /* ── HEADER ── */
+  header {
+    position: sticky; top: 0; z-index: 100;
+    background: rgba(8,12,20,.92);
+    backdrop-filter: blur(16px);
+    border-bottom: 1px solid var(--border);
+    padding: 0 2rem;
+    display: flex; align-items: center; gap: 1.5rem;
+  }
+  .logo {
+    font-family: var(--font-mono);
+    font-weight: 700;
+    font-size: .95rem;
+    color: var(--accent1);
+    letter-spacing: .08em;
+    white-space: nowrap;
+    padding: 1.1rem 0;
+  }
+  .logo span { color: var(--accent2); }
+
+  /* ── TABS ── */
+  .tabs {
+    display: flex; gap: 0; flex: 1;
+    overflow-x: auto;
+  }
+  .tab-btn {
+    display: flex; align-items: center; gap: .5rem;
+    padding: 1.15rem 1.6rem;
+    background: none; border: none; border-bottom: 3px solid transparent;
+    color: var(--muted); cursor: pointer;
+    font-family: var(--font-sans); font-size: .88rem; font-weight: 600;
+    letter-spacing: .04em; white-space: nowrap;
+    transition: color .2s, border-color .2s, background .2s;
+  }
+  .tab-btn:hover { color: var(--text); background: rgba(255,255,255,.03); }
+  .tab-btn.active { color: var(--accent1); border-bottom-color: var(--accent1); }
+  .tab-btn .tab-dot {
+    width: 7px; height: 7px; border-radius: 50%;
+    background: currentColor; opacity: .7;
+  }
+  .tab-btn[data-tab="stableyield"].active { color: var(--accent3); border-bottom-color: var(--accent3); }
+  .tab-btn[data-tab="mundodefi"].active { color: var(--accent2); border-bottom-color: var(--accent2); }
+  .tab-btn[data-tab="superdefi"].active { color: var(--accent1); border-bottom-color: var(--accent1); }
+
+  /* ── TAB PANELS ── */
+  .tab-panel { display: none; position: relative; z-index: 1; }
+  .tab-panel.active { display: block; animation: fadeIn .35s ease; }
+  @keyframes fadeIn { from { opacity: 0; transform: translateY(8px); } to { opacity: 1; transform: translateY(0); } }
+
+  /* ──────────────────────────────────────────
+     STABLEYIELD PANEL
+  ────────────────────────────────────────── */
+  .sy-header {
+    padding: 2.5rem 2rem 1.5rem;
+    border-bottom: 1px solid var(--border);
+  }
+  .sy-badge {
+    display: inline-flex; align-items: center; gap: .4rem;
+    background: rgba(16,185,129,.12); border: 1px solid rgba(16,185,129,.3);
+    color: var(--accent3); border-radius: 4px;
+    padding: .25rem .7rem; font-family: var(--font-mono); font-size: .72rem;
+    letter-spacing: .06em; margin-bottom: .8rem;
+  }
+  .pulse { width: 7px; height: 7px; border-radius: 50%; background: var(--accent3); animation: pulse 1.5s infinite; }
+  @keyframes pulse { 0%,100%{opacity:1;transform:scale(1)} 50%{opacity:.5;transform:scale(1.4)} }
+  .sy-title { font-size: 1.7rem; font-weight: 800; letter-spacing: -.01em; }
+  .sy-title span { color: var(--accent3); }
+  .sy-sub { color: var(--muted); font-size: .88rem; margin-top: .4rem; }
+
+  /* ── STAT CARDS ── */
+  .stats-row {
+    display: grid; grid-template-columns: repeat(auto-fit, minmax(160px,1fr));
+    gap: 1px; background: var(--border);
+    border-top: 1px solid var(--border); border-bottom: 1px solid var(--border);
+  }
+  .stat-card {
+    background: var(--surface); padding: 1.2rem 1.5rem;
+    transition: background .2s;
+  }
+  .stat-card:hover { background: var(--surface2); }
+  .stat-label { font-family: var(--font-mono); font-size: .68rem; color: var(--muted); letter-spacing: .08em; text-transform: uppercase; margin-bottom: .5rem; }
+  .stat-value { font-family: var(--font-mono); font-size: 1.4rem; font-weight: 700; color: var(--text); }
+  .stat-value.green { color: var(--accent3); }
+  .stat-value.blue { color: var(--accent1); }
+  .stat-value.purple { color: var(--accent2); }
+  .stat-sub { font-size: .72rem; color: var(--muted); margin-top: .3rem; }
+
+  /* ── SECTION ── */
+  .section { padding: 2rem; }
+  .section-title {
+    display: flex; align-items: center; gap: .6rem;
+    font-size: .78rem; font-family: var(--font-mono); font-weight: 700;
+    color: var(--muted); letter-spacing: .1em; text-transform: uppercase;
+    margin-bottom: 1.2rem;
+  }
+  .section-title::after {
+    content: ''; flex: 1; height: 1px; background: var(--border);
+  }
+
+  /* ── TABLE ── */
+  .table-wrap { overflow-x: auto; border: 1px solid var(--border); border-radius: 8px; }
+  table { width: 100%; border-collapse: collapse; font-size: .82rem; }
+  thead tr { background: var(--surface2); }
+  th {
+    padding: .75rem 1rem; text-align: left;
+    font-family: var(--font-mono); font-size: .68rem; letter-spacing: .08em;
+    color: var(--muted); font-weight: 700; text-transform: uppercase;
+    border-bottom: 1px solid var(--border); white-space: nowrap;
+  }
+  tbody tr { border-bottom: 1px solid rgba(30,45,69,.5); transition: background .15s; }
+  tbody tr:hover { background: rgba(255,255,255,.025); }
+  tbody tr:last-child { border-bottom: none; }
+  td { padding: .75rem 1rem; white-space: nowrap; }
+  .badge {
+    display: inline-block; padding: .2rem .55rem; border-radius: 4px;
+    font-family: var(--font-mono); font-size: .68rem; font-weight: 700;
+  }
+  .badge-green { background: rgba(16,185,129,.15); color: var(--accent3); }
+  .badge-blue { background: rgba(0,229,255,.15); color: var(--accent1); }
+  .badge-purple { background: rgba(124,58,237,.15); color: #a78bfa; }
+  .badge-yellow { background: rgba(245,158,11,.15); color: var(--accent4); }
+  .badge-red { background: rgba(239,68,68,.15); color: #f87171; }
+
+  /* ── SCORE BAR ── */
+  .score-bar { display: flex; align-items: center; gap: .5rem; }
+  .score-track {
+    flex: 1; height: 4px; background: var(--border); border-radius: 2px; min-width: 60px;
+    position: relative; overflow: hidden;
+  }
+  .score-fill { height: 100%; border-radius: 2px; }
+  .score-fill.high { background: var(--accent3); }
+  .score-fill.mid { background: var(--accent4); }
+  .score-fill.low { background: #f87171; }
+  .score-num { font-family: var(--font-mono); font-size: .75rem; font-weight: 700; }
+
+  /* ── FILTERS ── */
+  .filters { display: flex; flex-wrap: wrap; gap: .5rem; margin-bottom: 1rem; align-items: center; }
+  .filter-btn {
+    padding: .35rem .8rem; border: 1px solid var(--border);
+    background: var(--surface); color: var(--muted);
+    border-radius: 20px; font-size: .76rem; cursor: pointer;
+    transition: all .2s; font-family: var(--font-sans);
+  }
+  .filter-btn:hover, .filter-btn.active {
+    border-color: var(--accent1); color: var(--accent1);
+    background: rgba(0,229,255,.08);
+  }
+
+  /* ── TWO COLS ── */
+  .two-col { display: grid; grid-template-columns: 1fr 1fr; gap: 1.5rem; }
+  @media(max-width:768px){ .two-col { grid-template-columns: 1fr; } }
+
+  /* ── CARD ── */
+  .card {
+    background: var(--surface); border: 1px solid var(--border);
+    border-radius: 10px; padding: 1.5rem;
+  }
+  .card-title { font-size: .9rem; font-weight: 700; margin-bottom: 1rem; display: flex; align-items: center; gap: .5rem; }
+
+  /* ── SIMULATOR ── */
+  .sim-row { display: grid; grid-template-columns: 1fr 1fr; gap: 1rem; margin-bottom: 1rem; }
+  @media(max-width:500px){ .sim-row { grid-template-columns: 1fr; } }
+  .input-group { display: flex; flex-direction: column; gap: .4rem; }
+  .input-group label { font-size: .72rem; color: var(--muted); font-family: var(--font-mono); text-transform: uppercase; letter-spacing: .06em; }
+  .input-group input, .input-group select {
+    background: var(--surface2); border: 1px solid var(--border);
+    color: var(--text); border-radius: 6px; padding: .55rem .8rem;
+    font-family: var(--font-mono); font-size: .82rem;
+    outline: none; transition: border-color .2s;
+  }
+  .input-group input:focus, .input-group select:focus { border-color: var(--accent1); }
+  .btn-primary {
+    background: linear-gradient(135deg, var(--accent3), #059669);
+    color: #000; border: none; border-radius: 6px;
+    padding: .65rem 1.5rem; font-family: var(--font-sans); font-size: .85rem; font-weight: 700;
+    cursor: pointer; transition: opacity .2s; width: 100%;
+  }
+  .btn-primary:hover { opacity: .85; }
+  .btn-primary.blue-btn { background: linear-gradient(135deg, var(--accent1), #0284c7); }
+  .btn-primary.purple-btn { background: linear-gradient(135deg, var(--accent2), #4c1d95); color: white; }
+  .result-grid { display: grid; grid-template-columns: repeat(2,1fr); gap: .8rem; margin-top: 1rem; }
+  .result-item {
+    background: var(--surface2); border: 1px solid var(--border);
+    border-radius: 6px; padding: .8rem 1rem;
+  }
+  .result-item .r-label { font-family: var(--font-mono); font-size: .65rem; color: var(--muted); text-transform: uppercase; letter-spacing: .07em; margin-bottom: .3rem; }
+  .result-item .r-value { font-family: var(--font-mono); font-size: 1.1rem; font-weight: 700; }
+
+  /* ── HEATMAP ── */
+  .heatmap-grid {
+    display: grid;
+    grid-template-columns: 80px repeat(5, 1fr);
+    gap: 3px; font-family: var(--font-mono); font-size: .68rem;
+  }
+  .hm-cell {
+    padding: .5rem .4rem; border-radius: 4px; text-align: center;
+    font-weight: 700; transition: transform .15s;
+  }
+  .hm-cell:hover { transform: scale(1.05); }
+  .hm-header { background: var(--surface2); color: var(--muted); }
+  .hm-label { background: var(--surface2); color: var(--muted); display: flex; align-items: center; justify-content: center; }
+
+  /* ── AAVE ARCH ── */
+  .arch-diagram {
+    display: flex; flex-direction: column; align-items: center; gap: 1rem;
+    padding: 1.5rem; background: var(--surface2); border-radius: 10px;
+  }
+  .hub-node {
+    background: linear-gradient(135deg, rgba(0,229,255,.2), rgba(124,58,237,.2));
+    border: 2px solid var(--accent1); border-radius: 12px;
+    padding: .8rem 2rem; text-align: center;
+    font-family: var(--font-mono); font-weight: 700; letter-spacing: .1em;
+    position: relative;
+  }
+  .hub-node::after {
+    content: ''; position: absolute; bottom: -1rem; left: 50%;
+    width: 2px; height: 1rem; background: var(--border); transform: translateX(-50%);
+  }
+  .spokes-row { display: flex; gap: .8rem; flex-wrap: wrap; justify-content: center; }
+  .spoke-node {
+    background: var(--surface); border: 1px solid var(--border);
+    border-radius: 8px; padding: .6rem 1rem; text-align: center;
+    font-family: var(--font-mono); font-size: .72rem; color: var(--muted);
+    min-width: 100px;
+  }
+  .spoke-node strong { display: block; color: var(--text); margin-bottom: .2rem; font-size: .8rem; }
+
+  /* ── ALERTS ── */
+  .alerts-list { display: flex; flex-direction: column; gap: .8rem; }
+  .alert-item {
+    display: flex; align-items: flex-start; gap: 1rem;
+    background: var(--surface2); border: 1px solid var(--border);
+    border-radius: 8px; padding: 1rem;
+  }
+  .alert-icon { font-size: 1.3rem; flex-shrink: 0; }
+  .alert-info { flex: 1; }
+  .alert-info h4 { font-size: .85rem; font-weight: 700; margin-bottom: .25rem; }
+  .alert-info p { font-size: .78rem; color: var(--muted); line-height: 1.5; }
+  .alert-toggle {
+    display: flex; align-items: center; gap: .4rem;
+    font-family: var(--font-mono); font-size: .68rem; font-weight: 700;
+    cursor: pointer; flex-shrink: 0;
+  }
+  .toggle {
+    width: 32px; height: 16px; border-radius: 8px; background: var(--border);
+    position: relative; cursor: pointer; transition: background .2s;
+  }
+  .toggle.on { background: var(--accent3); }
+  .toggle::after {
+    content: ''; position: absolute; width: 12px; height: 12px;
+    border-radius: 50%; background: white; top: 2px; left: 2px;
+    transition: left .2s;
+  }
+  .toggle.on::after { left: 18px; }
+
+  /* ── COMPARE TABLE ── */
+  .compare-table { width: 100%; border-collapse: collapse; font-size: .82rem; }
+  .compare-table th, .compare-table td { padding: .75rem 1rem; border-bottom: 1px solid var(--border); text-align: left; }
+  .compare-table th { background: var(--surface2); font-family: var(--font-mono); font-size: .68rem; color: var(--muted); text-transform: uppercase; letter-spacing: .08em; }
+  .compare-table tr:hover td { background: rgba(255,255,255,.02); }
+  .compare-table td:first-child { color: var(--muted); font-size: .8rem; }
+  .tag-new { background: rgba(0,229,255,.15); color: var(--accent1); padding: .15rem .45rem; border-radius: 3px; font-size: .63rem; font-family: var(--font-mono); font-weight: 700; }
+  .tag-imp { background: rgba(16,185,129,.15); color: var(--accent3); padding: .15rem .45rem; border-radius: 3px; font-size: .63rem; font-family: var(--font-mono); font-weight: 700; }
+
+  /* ── SCROLLBAR ── */
+  ::-webkit-scrollbar { width: 6px; height: 6px; }
+  ::-webkit-scrollbar-track { background: var(--bg); }
+  ::-webkit-scrollbar-thumb { background: var(--border); border-radius: 3px; }
+  ::-webkit-scrollbar-thumb:hover { background: var(--muted); }
+
+  /* ── FOOTER ── */
+  .footer {
+    text-align: center; padding: 1.5rem;
+    border-top: 1px solid var(--border);
+    font-family: var(--font-mono); font-size: .7rem; color: var(--muted);
+  }
+  .footer a { color: var(--accent1); text-decoration: none; }
+  .footer a:hover { text-decoration: underline; }
+
+  /* ── CROSS CHAIN ── */
+  .arb-item {
+    background: var(--surface2); border: 1px solid var(--border);
+    border-radius: 8px; padding: 1rem;
+    display: flex; align-items: center; gap: 1rem;
+    margin-bottom: .6rem;
+  }
+  .arb-chains { display: flex; align-items: center; gap: .5rem; font-family: var(--font-mono); font-size: .78rem; font-weight: 700; }
+  .arb-arrow { color: var(--accent3); font-size: 1rem; }
+  .arb-info { flex: 1; }
+  .arb-spread { font-family: var(--font-mono); font-size: 1.1rem; font-weight: 700; color: var(--accent3); }
+  .arb-detail { font-size: .72rem; color: var(--muted); margin-top: .2rem; }
+</style>
+</head>
+<body>
+
+<header>
+  <div class="logo">⬡ DE<span>FI</span>HUB</div>
+  <nav class="tabs">
+    <button class="tab-btn active" data-tab="stableyield" onclick="switchTab('stableyield')">
+      <span class="tab-dot"></span> 📊 StableYield Radar
+    </button>
+    <button class="tab-btn" data-tab="mundodefi" onclick="switchTab('mundodefi')">
+      <span class="tab-dot"></span> ⚡ MundoDeFi Spreads
+    </button>
+    <button class="tab-btn" data-tab="superdefi" onclick="switchTab('superdefi')">
+      <span class="tab-dot"></span> 🟢 SuperDeFi — Aave V4
+    </button>
+  </nav>
+</header>
+
+<!-- ══════════════════════════════════════════
+     ABA 1 — STABLEYIELD RADAR
+══════════════════════════════════════════ -->
+<div id="tab-stableyield" class="tab-panel active">
+
+  <div class="sy-header">
+    <div class="sy-badge"><span class="pulse"></span> LIVE · 30s</div>
+    <h1 class="sy-title">StableYield <span>Borrow Radar</span></h1>
+    <p class="sy-sub">Institutional DeFi Intelligence — Oportunidades de Net APY negativo e Opportunity Score</p>
+  </div>
+
+  <div class="stats-row">
+    <div class="stat-card">
+      <div class="stat-label">Oport. Negativas</div>
+      <div class="stat-value green" id="sy-neg">—</div>
+      <div class="stat-sub">você recebe para pegar emprestado</div>
+    </div>
+    <div class="stat-card">
+      <div class="stat-label">Melhor Opp. Score</div>
+      <div class="stat-value blue" id="sy-score">—</div>
+      <div class="stat-sub">0–100</div>
+    </div>
+    <div class="stat-card">
+      <div class="stat-label">Melhor Net APY</div>
+      <div class="stat-value green" id="sy-apy">—</div>
+      <div class="stat-sub">líquido após rewards</div>
+    </div>
+    <div class="stat-card">
+      <div class="stat-label">Liquidez Total</div>
+      <div class="stat-value" id="sy-liq">—</div>
+      <div class="stat-sub">disponível nos mercados</div>
+    </div>
+    <div class="stat-card">
+      <div class="stat-label">Mercados Monitorados</div>
+      <div class="stat-value" id="sy-mkt">—</div>
+      <div class="stat-sub">10 redes · 8 protocolos</div>
+    </div>
+  </div>
+
+  <div class="section">
+    <div class="section-title">🏆 Oportunidades — Tabela ao Vivo</div>
+    <div class="filters">
+      <span style="font-size:.76rem;color:var(--muted);font-family:var(--font-mono)">REDE:</span>
+      <button class="filter-btn active" onclick="filterSY(this,'net','all')">Todas</button>
+      <button class="filter-btn" onclick="filterSY(this,'net','ETH')">ETH</button>
+      <button class="filter-btn" onclick="filterSY(this,'net','ARB')">ARB</button>
+      <button class="filter-btn" onclick="filterSY(this,'net','Base')">Base</button>
+      <button class="filter-btn" onclick="filterSY(this,'net','OP')">OP</button>
+      <button class="filter-btn" onclick="filterSY(this,'net','SOL')">SOL</button>
+    </div>
+    <div class="table-wrap">
+      <table id="sy-table">
+        <thead>
+          <tr>
+            <th>Score</th><th>Protocolo</th><th>Rede</th><th>Stable</th>
+            <th>Borrow APY</th><th>Reward APY</th><th>Net APY</th>
+            <th>Utilização</th><th>Liquidez</th><th>Risco</th>
+          </tr>
+        </thead>
+        <tbody id="sy-tbody"></tbody>
+      </table>
+    </div>
+  </div>
+
+  <div class="section">
+    <div class="two-col">
+      <div class="card">
+        <div class="card-title">🧮 Simulador Net APY</div>
+        <div class="sim-row">
+          <div class="input-group">
+            <label>Valor ($USD)</label>
+            <input type="number" id="sy-sim-val" value="10000" min="100"/>
+          </div>
+          <div class="input-group">
+            <label>Net APY (%)</label>
+            <input type="number" id="sy-sim-apy" value="-1.8" step="0.1"/>
+          </div>
+        </div>
+        <div class="input-group" style="margin-bottom:1rem">
+          <label>Período (dias)</label>
+          <input type="number" id="sy-sim-days" value="30" min="1" max="365"/>
+        </div>
+        <button class="btn-primary" onclick="calcSY()">▶ Simular Retorno</button>
+        <div class="result-grid" id="sy-results" style="display:none">
+          <div class="result-item">
+            <div class="r-label">Net APY</div>
+            <div class="r-value green" id="sy-r-apy">—</div>
+          </div>
+          <div class="result-item">
+            <div class="r-label">Retorno Período</div>
+            <div class="r-value green" id="sy-r-period">—</div>
+          </div>
+          <div class="result-item">
+            <div class="r-label">Retorno Anual</div>
+            <div class="r-value green" id="sy-r-annual">—</div>
+          </div>
+          <div class="result-item">
+            <div class="r-label">Lucro Est.</div>
+            <div class="r-value green" id="sy-r-profit">—</div>
+          </div>
+        </div>
+      </div>
+
+      <div class="card">
+        <div class="card-title">🔥 Top Oportunidades Rápidas</div>
+        <div id="sy-top-cards"></div>
+      </div>
+    </div>
+  </div>
+
+</div>
+
+<!-- ══════════════════════════════════════════
+     ABA 2 — MUNDODEFI FUNDING SPREAD RADAR
+══════════════════════════════════════════ -->
+<div id="tab-mundodefi" class="tab-panel">
+
+  <div class="sy-header">
+    <div class="sy-badge" style="background:rgba(124,58,237,.12);border-color:rgba(124,58,237,.3);color:var(--accent2)"><span class="pulse" style="background:var(--accent2)"></span> LIVE · 30s</div>
+    <h1 class="sy-title">MundoDeFi — <span style="color:var(--accent2)">Funding Spread Radar</span></h1>
+    <p class="sy-sub">Top 20 Funding Spreads · Cross-Chain Arbitrage · Simulador de Lucro</p>
+  </div>
+
+  <div class="stats-row">
+    <div class="stat-card">
+      <div class="stat-label">Best Spread</div>
+      <div class="stat-value purple" id="md-spread">—</div>
+      <div class="stat-sub">NetSupply − NetBorrow</div>
+    </div>
+    <div class="stat-card">
+      <div class="stat-label">Top Score</div>
+      <div class="stat-value blue" id="md-score">—</div>
+      <div class="stat-sub">Risk-Adjusted 0–100</div>
+    </div>
+    <div class="stat-card">
+      <div class="stat-label">Oport. Positivas</div>
+      <div class="stat-value purple" id="md-pos">—</div>
+      <div class="stat-sub">spread > 1%</div>
+    </div>
+    <div class="stat-card">
+      <div class="stat-label">Cross-Chain Best</div>
+      <div class="stat-value blue" id="md-cross">—</div>
+      <div class="stat-sub">Borrow X → Supply Y</div>
+    </div>
+    <div class="stat-card">
+      <div class="stat-label">Mercados</div>
+      <div class="stat-value" id="md-mkt">—</div>
+      <div class="stat-sub">monitorados</div>
+    </div>
+    <div class="stat-card">
+      <div class="stat-label">Liquidez Total</div>
+      <div class="stat-value" id="md-liq">—</div>
+      <div class="stat-sub">disponível</div>
+    </div>
+  </div>
+
+  <div class="section">
+    <div class="section-title">📊 Top 20 Funding Spreads — Ranking</div>
+    <div class="filters">
+      <span style="font-size:.76rem;color:var(--muted);font-family:var(--font-mono)">PROTOCOLO:</span>
+      <button class="filter-btn active" onclick="filterMD(this,'proto','all')">Todos</button>
+      <button class="filter-btn" onclick="filterMD(this,'proto','Aave')">Aave</button>
+      <button class="filter-btn" onclick="filterMD(this,'proto','Compound')">Compound</button>
+      <button class="filter-btn" onclick="filterMD(this,'proto','Morpho')">Morpho</button>
+      <button class="filter-btn" onclick="filterMD(this,'proto','Spark')">Spark</button>
+      <button class="filter-btn" onclick="filterMD(this,'proto','Venus')">Venus</button>
+    </div>
+    <div class="table-wrap">
+      <table id="md-table">
+        <thead>
+          <tr>
+            <th>Score</th><th>Protocolo</th><th>Rede</th><th>Stable</th>
+            <th>Net Supply</th><th>Net Borrow</th><th>Spread ↓</th>
+            <th>Utiliz.</th><th>Liquidez</th><th>Vol 7d</th><th>Risco</th>
+          </tr>
+        </thead>
+        <tbody id="md-tbody"></tbody>
+      </table>
+    </div>
+  </div>
+
+  <div class="section">
+    <div class="section-title">🌐 Cross-Chain Arbitrage — Borrow X → Supply Y</div>
+    <div id="md-arb-list"></div>
+  </div>
+
+  <div class="section">
+    <div class="two-col">
+      <div class="card">
+        <div class="card-title">🌡 Heatmap de Spread por Protocolo × Stablecoin</div>
+        <div class="heatmap-grid" id="md-heatmap"></div>
+      </div>
+      <div class="card">
+        <div class="card-title">💰 Simulador de Lucro</div>
+        <div class="sim-row">
+          <div class="input-group">
+            <label>Valor ($USD)</label>
+            <input type="number" id="md-sim-val" value="10000"/>
+          </div>
+          <div class="input-group">
+            <label>Spread APY (%)</label>
+            <input type="number" id="md-sim-spread" value="3.2" step="0.1"/>
+          </div>
+        </div>
+        <div class="input-group" style="margin-bottom:1rem">
+          <label>Período (dias)</label>
+          <input type="number" id="md-sim-days" value="30" min="1" max="365"/>
+        </div>
+        <button class="btn-primary purple-btn" onclick="calcMD()">▶ Simular Retorno</button>
+        <div class="result-grid" id="md-results" style="display:none">
+          <div class="result-item">
+            <div class="r-label">Spread APY</div>
+            <div class="r-value purple" id="md-r-spread">—</div>
+          </div>
+          <div class="result-item">
+            <div class="r-label">Retorno Período</div>
+            <div class="r-value purple" id="md-r-period">—</div>
+          </div>
+          <div class="result-item">
+            <div class="r-label">Retorno Anual</div>
+            <div class="r-value purple" id="md-r-annual">—</div>
+          </div>
+          <div class="result-item">
+            <div class="r-label">Lucro Est.</div>
+            <div class="r-value purple" id="md-r-profit">—</div>
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+
+</div>
+
+<!-- ══════════════════════════════════════════
+     ABA 3 — SUPERDEFI — AAVE V4
+══════════════════════════════════════════ -->
+<div id="tab-superdefi" class="tab-panel">
+
+  <div class="sy-header">
+    <div class="sy-badge" style="background:rgba(0,229,255,.12);border-color:rgba(0,229,255,.3);color:var(--accent1)"><span class="pulse"></span> MAINNET · ETH</div>
+    <h1 class="sy-title">Aave V4 — <span style="color:var(--accent1)">Hub & Spoke Radar</span></h1>
+    <p class="sy-sub">Liquidez unificada · Reinvestimento automático · Arquitetura modular da Aave V4</p>
+  </div>
+
+  <div class="stats-row">
+    <div class="stat-card">
+      <div class="stat-label">TVL Total V4</div>
+      <div class="stat-value blue" id="sd-tvl">—</div>
+      <div class="stat-sub">valor bloqueado total</div>
+    </div>
+    <div class="stat-card">
+      <div class="stat-label">Mercados Ativos</div>
+      <div class="stat-value" id="sd-mkt">—</div>
+      <div class="stat-sub">Mainnet ETH</div>
+    </div>
+    <div class="stat-card">
+      <div class="stat-label">Maior Supply APY</div>
+      <div class="stat-value blue" id="sd-sapy">—</div>
+      <div class="stat-sub">melhor rendimento</div>
+    </div>
+    <div class="stat-card">
+      <div class="stat-label">Utilização Média</div>
+      <div class="stat-value" id="sd-util">—</div>
+      <div class="stat-sub">todos os pools</div>
+    </div>
+    <div class="stat-card">
+      <div class="stat-label">APY Reinvestimento</div>
+      <div class="stat-value blue" id="sd-reinv">—</div>
+      <div class="stat-sub">capital ocioso → yield</div>
+    </div>
+    <div class="stat-card">
+      <div class="stat-label">Melhor Spread V4</div>
+      <div class="stat-value green" id="sd-spread">—</div>
+      <div class="stat-sub">supply − borrow</div>
+    </div>
+  </div>
+
+  <div class="section">
+    <div class="two-col">
+      <div class="card">
+        <div class="card-title">⬡ Arquitetura Hub & Spoke</div>
+        <div class="arch-diagram">
+          <div class="hub-node">⬡ HUB — LIQUIDEZ UNIFICADA</div>
+          <div class="spokes-row">
+            <div class="spoke-node"><strong>SPOKE MAIN</strong>ETH · USDC · WBTC</div>
+            <div class="spoke-node"><strong>SPOKE RWA</strong>Crédito Estruturado</div>
+            <div class="spoke-node"><strong>SPOKE ISOLATED</strong>Ativos Alto Risco</div>
+            <div class="spoke-node"><strong>SPOKE STABLE</strong>USDT · DAI · GHO</div>
+          </div>
+          <div style="background:rgba(0,229,255,.08);border:1px solid rgba(0,229,255,.2);border-radius:8px;padding:.8rem 1.2rem;text-align:center;margin-top:.5rem">
+            <span style="font-family:var(--font-mono);font-size:.72rem;color:var(--muted)">♻ IDLE CAPITAL → REINVESTMENT MODULE</span>
+            <div style="font-size:1.2rem;font-weight:700;color:var(--accent1);margin-top:.3rem">~4.2% APY ESTIMADO</div>
+          </div>
+        </div>
+      </div>
+
+      <div class="card">
+        <div class="card-title">📊 V3 vs V4 — Comparativo</div>
+        <div style="overflow-x:auto">
+          <table class="compare-table">
+            <thead><tr><th>Característica</th><th>Aave V3</th><th>Aave V4</th></tr></thead>
+            <tbody>
+              <tr><td>Arquitetura</td><td>Pools isolados</td><td><span class="tag-new">NOVO</span> Hub + Spokes</td></tr>
+              <tr><td>Capital ocioso</td><td>Permanece parado</td><td><span class="tag-new">NOVO</span> Reinvestimento auto</td></tr>
+              <tr><td>Parâmetros de risco</td><td>Globais</td><td><span class="tag-imp">IMP</span> Config. por Spoke</td></tr>
+              <tr><td>Suporte a RWA</td><td>Limitado</td><td><span class="tag-imp">IMP</span> Estruturado</td></tr>
+              <tr><td>Capital efficiency</td><td>Padrão DeFi</td><td><span class="tag-new">NOVO</span> Max via Hub</td></tr>
+              <tr><td>Liquidez cross-spoke</td><td>Não disponível</td><td><span class="tag-new">NOVO</span> Hub compartilha</td></tr>
+            </tbody>
+          </table>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <div class="section">
+    <div class="section-title">📈 Mercados Aave V4 — Ao Vivo</div>
+    <div class="filters">
+      <button class="filter-btn active" onclick="filterSD(this,'type','all')">Todos</button>
+      <button class="filter-btn" onclick="filterSD(this,'type','hub')">⬡ Hub</button>
+      <button class="filter-btn" onclick="filterSD(this,'type','spoke')">◈ Spokes</button>
+      <button class="filter-btn" onclick="filterSD(this,'type','stable')">🔵 Stables</button>
+      <button class="filter-btn" onclick="filterSD(this,'type','high')">🔥 Alto APY</button>
+    </div>
+    <div class="table-wrap">
+      <table id="sd-table">
+        <thead>
+          <tr>
+            <th>Asset</th><th>Tipo</th><th>Supply APY</th><th>Borrow APY</th>
+            <th>Spread</th><th>Utilização</th><th>Liquidez</th><th>Reinvest</th><th>Score</th>
+          </tr>
+        </thead>
+        <tbody id="sd-tbody"></tbody>
+      </table>
+    </div>
+  </div>
+
+  <div class="section">
+    <div class="two-col">
+      <div class="card">
+        <div class="card-title">🔔 Alertas Inteligentes V4</div>
+        <div class="alerts-list">
+          <div class="alert-item">
+            <div class="alert-icon">📈</div>
+            <div class="alert-info">
+              <h4>Utilização do Hub > 80%</h4>
+              <p>Alerta quando o pool central ultrapassar o limiar — sinal de pressão de liquidez.</p>
+            </div>
+            <div class="alert-toggle">
+              <div class="toggle on" onclick="this.classList.toggle('on')"></div>
+              <span>ATIVO</span>
+            </div>
+          </div>
+          <div class="alert-item">
+            <div class="alert-icon">♻</div>
+            <div class="alert-info">
+              <h4>APY Reinvestimento Sobe/Desce</h4>
+              <p>Notificação quando o rendimento do módulo de reinvestimento mudar significativamente (+0.5% em 24h).</p>
+            </div>
+            <div class="alert-toggle">
+              <div class="toggle on" onclick="this.classList.toggle('on')"></div>
+              <span>ATIVO</span>
+            </div>
+          </div>
+          <div class="alert-item">
+            <div class="alert-icon">🗳</div>
+            <div class="alert-info">
+              <h4>Mudanças de Governança V4</h4>
+              <p>Acompanhe propostas da DAO relacionadas à Aave V4 — novos Spokes, caps, parâmetros.</p>
+            </div>
+            <div class="alert-toggle">
+              <div class="toggle" onclick="this.classList.toggle('on')"></div>
+              <span>INATIVO</span>
+            </div>
+          </div>
+          <div class="alert-item">
+            <div class="alert-icon">⚠</div>
+            <div class="alert-info">
+              <h4>Spoke Subutilizado Detectado</h4>
+              <p>Alerta quando um mercado Spoke ficar abaixo de 20% de utilização — oportunidade de spread.</p>
+            </div>
+            <div class="alert-toggle">
+              <div class="toggle on" onclick="this.classList.toggle('on')"></div>
+              <span>ATIVO</span>
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <div class="card">
+        <div class="card-title">⚙ Simulador de Lucro — Loop V4</div>
+        <div class="sim-row">
+          <div class="input-group">
+            <label>Capital Inicial ($)</label>
+            <input type="number" id="sd-sim-val" value="10000"/>
+          </div>
+          <div class="input-group">
+            <label>Período (dias)</label>
+            <input type="number" id="sd-sim-days" value="30"/>
+          </div>
+        </div>
+        <div class="input-group" style="margin-bottom:.7rem">
+          <label>Asset</label>
+          <select id="sd-sim-asset">
+            <option value="4.8,6.2">USDC — Supply 4.8% / Borrow 6.2%</option>
+            <option value="4.1,5.9">USDT — Supply 4.1% / Borrow 5.9%</option>
+            <option value="2.8,3.9">WETH — Supply 2.8% / Borrow 3.9%</option>
+            <option value="3.7,5.1">DAI — Supply 3.7% / Borrow 5.1%</option>
+          </select>
+        </div>
+        <div style="display:flex;align-items:center;gap:.6rem;margin-bottom:1rem">
+          <input type="checkbox" id="sd-reinv-check" checked style="accent-color:var(--accent1)"/>
+          <label for="sd-reinv-check" style="font-size:.78rem;color:var(--muted);cursor:pointer">Incluir reinvestimento V4 (+4.2% APY sobre capital ocioso)</label>
+        </div>
+        <button class="btn-primary blue-btn" onclick="calcSD()">▶ Simular Loop V4</button>
+        <div class="result-grid" id="sd-results" style="display:none">
+          <div class="result-item">
+            <div class="r-label">Supply APY</div>
+            <div class="r-value blue" id="sd-r-sapy">—</div>
+          </div>
+          <div class="result-item">
+            <div class="r-label">Retorno Período</div>
+            <div class="r-value blue" id="sd-r-period">—</div>
+          </div>
+          <div class="result-item">
+            <div class="r-label">+ Reinvestimento V4</div>
+            <div class="r-value green" id="sd-r-reinv">—</div>
+          </div>
+          <div class="result-item">
+            <div class="r-label">Total Estimado</div>
+            <div class="r-value blue" id="sd-r-total">—</div>
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+
+</div>
+
+<div class="footer">
+  <strong>DeFi Hub</strong> — StableYield · MundoDeFi · SuperDeFi &nbsp;|&nbsp;
+  Dados simulados para fins demonstrativos · Não é consultoria financeira &nbsp;|&nbsp;
+  <a href="https://aave.com" target="_blank">Aave</a> ·
+  <a href="https://defillama.com" target="_blank">DeFiLlama</a> ·
+  <a href="https://thegraph.com" target="_blank">The Graph</a>
+</div>
+
+<script>
+// ── TAB SWITCH ──────────────────────────────
+function switchTab(name) {
+  document.querySelectorAll('.tab-btn').forEach(b => b.classList.remove('active'));
+  document.querySelectorAll('.tab-panel').forEach(p => p.classList.remove('active'));
+  document.querySelector(`[data-tab="${name}"]`).classList.add('active');
+  document.getElementById(`tab-${name}`).classList.add('active');
+}
+
+// ── MOCK DATA ───────────────────────────────
+const SY_DATA = [
+  {score:94,proto:'Kamino',net:'SOL',stable:'USDC',borrow:1.2,reward:3.8,net_apy:-2.6,util:61,liq:'$42M',risk:'Baixo'},
+  {score:88,proto:'Aave',net:'ARB',stable:'USDC',borrow:2.1,reward:4.2,net_apy:-2.1,util:72,liq:'$38M',risk:'Baixo'},
+  {score:82,proto:'Morpho',net:'ETH',stable:'USDT',borrow:1.8,reward:3.4,net_apy:-1.6,util:58,liq:'$55M',risk:'Baixo'},
+  {score:79,proto:'Compound',net:'Base',stable:'USDC',borrow:2.4,reward:3.8,net_apy:-1.4,util:67,liq:'$28M',risk:'Médio'},
+  {score:75,proto:'Spark',net:'ETH',stable:'DAI',borrow:3.1,reward:4.0,net_apy:-0.9,util:71,liq:'$19M',risk:'Baixo'},
+  {score:70,proto:'Radiant',net:'ARB',stable:'USDT',borrow:3.6,reward:4.1,net_apy:-0.5,util:76,liq:'$15M',risk:'Médio'},
+  {score:65,proto:'Venus',net:'BNB',stable:'USDC',borrow:3.8,reward:4.0,net_apy:-0.2,util:80,liq:'$22M',risk:'Médio'},
+  {score:58,proto:'Aave',net:'OP',stable:'crvUSD',borrow:4.1,reward:3.9,net_apy:0.2,util:84,liq:'$11M',risk:'Alto'},
+];
+
+const MD_DATA = [
+  {score:96,proto:'Aave',net:'ARB',stable:'USDC',supply:4.8,borrow:1.2,spread:3.6,util:62,liq:'$48M',vol:'$8.2M',risk:'Baixo'},
+  {score:91,proto:'Morpho',net:'ETH',stable:'USDC',supply:5.1,borrow:1.8,spread:3.3,util:68,liq:'$62M',vol:'$11M',risk:'Baixo'},
+  {score:87,proto:'Compound',net:'Base',stable:'USDT',supply:4.3,borrow:1.4,spread:2.9,util:59,liq:'$35M',vol:'$5.4M',risk:'Baixo'},
+  {score:83,proto:'Spark',net:'ETH',stable:'DAI',supply:4.0,borrow:1.3,spread:2.7,util:55,liq:'$29M',vol:'$4.1M',risk:'Baixo'},
+  {score:78,proto:'Kamino',net:'SOL',stable:'USDC',supply:4.5,borrow:2.0,spread:2.5,util:71,liq:'$21M',vol:'$6.8M',risk:'Médio'},
+  {score:72,proto:'Venus',net:'BNB',stable:'USDT',supply:4.2,borrow:1.9,spread:2.3,util:74,liq:'$18M',vol:'$3.2M',risk:'Médio'},
+  {score:68,proto:'Radiant',net:'ARB',stable:'USDT',supply:4.6,borrow:2.4,spread:2.2,util:78,liq:'$14M',vol:'$2.8M',risk:'Médio'},
+  {score:63,proto:'Aave',net:'OP',stable:'crvUSD',supply:4.0,borrow:2.1,spread:1.9,util:82,liq:'$9M',vol:'$1.9M',risk:'Alto'},
+];
+
+const SD_DATA = [
+  {asset:'USDC',type:'stable',sapy:4.8,bapy:6.2,spread:1.4,util:72,liq:'$48M',reinv:'✓ +4.2%',score:91},
+  {asset:'WETH',type:'hub',sapy:3.1,bapy:4.8,spread:1.7,util:65,liq:'$120M',reinv:'✓ +4.2%',score:88},
+  {asset:'USDT',type:'stable',sapy:4.1,bapy:5.9,spread:1.8,util:68,liq:'$38M',reinv:'✓ +4.2%',score:85},
+  {asset:'WBTC',type:'hub',sapy:1.9,bapy:3.4,spread:1.5,util:58,liq:'$85M',reinv:'✓ +4.2%',score:80},
+  {asset:'DAI',type:'stable',sapy:3.7,bapy:5.1,spread:1.4,util:61,liq:'$22M',reinv:'✓ +4.2%',score:77},
+  {asset:'GHO',type:'spoke',sapy:5.2,bapy:7.1,spread:1.9,util:55,liq:'$14M',reinv:'◎ Parcial',score:74},
+  {asset:'crvUSD',type:'spoke',sapy:4.4,bapy:6.0,spread:1.6,util:48,liq:'$8M',reinv:'◎ Parcial',score:69},
+  {asset:'RWA-01',type:'spoke',sapy:6.8,bapy:9.2,spread:2.4,util:41,liq:'$5M',reinv:'✗ N/A',score:62},
+];
+
+// ── SCORE COLOR ──
+function scoreColor(s){ return s>=80?'green':s>=60?'#f59e0b':'#f87171'; }
+function riskBadge(r){ const m={Baixo:'green',Médio:'yellow',Alto:'red'}; return `<span class="badge badge-${m[r]||'blue'}">${r}</span>`; }
+
+// ── STABLEYIELD TABLE ──
+function renderSY(data){
+  const neg = data.filter(d=>d.net_apy<0).length;
+  const best = data.reduce((a,b)=>b.score>a.score?b:a,data[0]);
+  const liq_total = '$300M+';
+  document.getElementById('sy-neg').textContent = neg;
+  document.getElementById('sy-score').textContent = best.score;
+  document.getElementById('sy-apy').textContent = Math.min(...data.map(d=>d.net_apy)).toFixed(1)+'%';
+  document.getElementById('sy-liq').textContent = liq_total;
+  document.getElementById('sy-mkt').textContent = data.length;
+
+  const tbody = document.getElementById('sy-tbody');
+  tbody.innerHTML = data.map(d=>`
+    <tr>
+      <td>
+        <div class="score-bar">
+          <div class="score-track"><div class="score-fill ${d.score>=80?'high':d.score>=60?'mid':'low'}" style="width:${d.score}%"></div></div>
+          <span class="score-num" style="color:${scoreColor(d.score)}">${d.score}</span>
+        </div>
+      </td>
+      <td><strong>${d.proto}</strong></td>
+      <td><span class="badge badge-blue">${d.net}</span></td>
+      <td><span class="badge badge-purple">${d.stable}</span></td>
+      <td style="color:#94a3b8">${d.borrow.toFixed(1)}%</td>
+      <td style="color:var(--accent3)">+${d.reward.toFixed(1)}%</td>
+      <td style="color:${d.net_apy<0?'var(--accent3)':'#f87171'};font-weight:700;font-family:var(--font-mono)">${d.net_apy.toFixed(1)}%</td>
+      <td><span style="font-family:var(--font-mono)">${d.util}%</span></td>
+      <td style="font-family:var(--font-mono)">${d.liq}</td>
+      <td>${riskBadge(d.risk)}</td>
+    </tr>
+  `).join('');
+
+  // top cards
+  const top3 = [...data].sort((a,b)=>a.net_apy-b.net_apy).slice(0,3);
+  document.getElementById('sy-top-cards').innerHTML = top3.map(d=>`
+    <div style="background:var(--surface2);border:1px solid var(--border);border-radius:8px;padding:.9rem;margin-bottom:.6rem;display:flex;justify-content:space-between;align-items:center">
+      <div>
+        <div style="font-weight:700;font-size:.9rem">${d.proto} <span style="color:var(--muted);font-size:.78rem">${d.net} · ${d.stable}</span></div>
+        <div style="font-size:.75rem;color:var(--muted);margin-top:.2rem">Reward: +${d.reward}% · Borrow: ${d.borrow}%</div>
+      </div>
+      <div style="text-align:right">
+        <div style="font-family:var(--font-mono);font-size:1.2rem;font-weight:700;color:var(--accent3)">${d.net_apy.toFixed(1)}%</div>
+        <div style="font-size:.68rem;color:var(--muted)">NET APY</div>
+      </div>
+    </div>
+  `).join('');
+}
+
+// ── MUNDODEFI TABLE ──
+function renderMD(data){
+  const best = data.reduce((a,b)=>b.spread>a.spread?b:a,data[0]);
+  document.getElementById('md-spread').textContent = best.spread.toFixed(1)+'%';
+  document.getElementById('md-score').textContent = best.score;
+  document.getElementById('md-pos').textContent = data.filter(d=>d.spread>1).length;
+  document.getElementById('md-cross').textContent = 'ARB→ETH +3.1%';
+  document.getElementById('md-mkt').textContent = data.length;
+  document.getElementById('md-liq').textContent = '$400M+';
+
+  const tbody = document.getElementById('md-tbody');
+  tbody.innerHTML = data.map(d=>`
+    <tr>
+      <td>
+        <div class="score-bar">
+          <div class="score-track"><div class="score-fill ${d.score>=80?'high':d.score>=60?'mid':'low'}" style="width:${d.score}%"></div></div>
+          <span class="score-num" style="color:${scoreColor(d.score)}">${d.score}</span>
+        </div>
+      </td>
+      <td><strong>${d.proto}</strong></td>
+      <td><span class="badge badge-purple">${d.net}</span></td>
+      <td><span class="badge badge-blue">${d.stable}</span></td>
+      <td style="color:var(--accent3);font-family:var(--font-mono)">${d.supply.toFixed(1)}%</td>
+      <td style="color:#94a3b8;font-family:var(--font-mono)">${d.borrow.toFixed(1)}%</td>
+      <td style="color:var(--accent2);font-weight:700;font-family:var(--font-mono)">${d.spread.toFixed(1)}%</td>
+      <td style="font-family:var(--font-mono)">${d.util}%</td>
+      <td style="font-family:var(--font-mono)">${d.liq}</td>
+      <td style="font-family:var(--font-mono);color:var(--muted)">${d.vol}</td>
+      <td>${riskBadge(d.risk)}</td>
+    </tr>
+  `).join('');
+
+  // arb list
+  const arbs = [
+    {from:'ARB',to:'ETH',stable:'USDC',borrow_proto:'Aave ARB',supply_proto:'Morpho ETH',spread:3.1},
+    {from:'Base',to:'ETH',stable:'USDT',borrow_proto:'Compound Base',supply_proto:'Aave ETH',spread:2.7},
+    {from:'SOL',to:'ARB',stable:'USDC',borrow_proto:'Kamino SOL',supply_proto:'Aave ARB',spread:2.4},
+    {from:'BNB',to:'ETH',stable:'USDT',borrow_proto:'Venus BNB',supply_proto:'Spark ETH',spread:1.9},
+  ];
+  document.getElementById('md-arb-list').innerHTML = arbs.map(a=>`
+    <div class="arb-item">
+      <div class="arb-chains">
+        <span class="badge badge-blue">${a.from}</span>
+        <span class="arb-arrow">→</span>
+        <span class="badge badge-purple">${a.to}</span>
+      </div>
+      <div class="arb-info">
+        <div style="font-size:.82rem;font-weight:700">${a.stable} · ${a.borrow_proto} → ${a.supply_proto}</div>
+        <div class="arb-detail">Borrow na ${a.from}, supply na ${a.to}</div>
+      </div>
+      <div class="arb-spread">+${a.spread.toFixed(1)}%</div>
+    </div>
+  `).join('');
+
+  // heatmap
+  const protos = ['Aave','Morpho','Compound','Spark','Kamino'];
+  const stables = ['USDC','USDT','DAI','crvUSD'];
+  const hm = document.getElementById('md-heatmap');
+  let html = '<div class="hm-cell hm-header"></div>';
+  protos.forEach(p=>{ html+=`<div class="hm-cell hm-header">${p}</div>`; });
+  stables.forEach(s=>{
+    html+=`<div class="hm-cell hm-label">${s}</div>`;
+    protos.forEach(p=>{
+      const v = (Math.random()*4+0.5).toFixed(1);
+      const pct = parseFloat(v)/4.5;
+      const r = Math.round(pct*16);
+      const g = Math.round(pct*185+(1-pct)*80);
+      const b = Math.round(pct*129+(1-pct)*237);
+      html+=`<div class="hm-cell" style="background:rgba(${r},${g},${b},0.25);color:rgb(${r+50},${g},${b})">${v}%</div>`;
+    });
+  });
+  hm.innerHTML = html;
+}
+
+// ── SUPERDEFI TABLE ──
+function renderSD(data){
+  const best_sapy = Math.max(...data.map(d=>d.sapy));
+  const avg_util = (data.reduce((a,b)=>a+b.util,0)/data.length).toFixed(0);
+  document.getElementById('sd-tvl').textContent = '$380M';
+  document.getElementById('sd-mkt').textContent = data.length;
+  document.getElementById('sd-sapy').textContent = best_sapy.toFixed(1)+'%';
+  document.getElementById('sd-util').textContent = avg_util+'%';
+  document.getElementById('sd-reinv').textContent = '~4.2%';
+  document.getElementById('sd-spread').textContent = Math.max(...data.map(d=>d.spread)).toFixed(1)+'%';
+
+  const tbody = document.getElementById('sd-tbody');
+  tbody.innerHTML = data.map(d=>`
+    <tr>
+      <td><strong>${d.asset}</strong></td>
+      <td><span class="badge ${d.type==='stable'?'badge-green':d.type==='hub'?'badge-blue':'badge-purple'}">${d.type.toUpperCase()}</span></td>
+      <td style="color:var(--accent3);font-family:var(--font-mono);font-weight:700">${d.sapy.toFixed(1)}%</td>
+      <td style="color:#94a3b8;font-family:var(--font-mono)">${d.bapy.toFixed(1)}%</td>
+      <td style="color:var(--accent1);font-family:var(--font-mono);font-weight:700">${d.spread.toFixed(1)}%</td>
+      <td style="font-family:var(--font-mono)">${d.util}%</td>
+      <td style="font-family:var(--font-mono)">${d.liq}</td>
+      <td style="color:var(--accent3);font-size:.78rem">${d.reinv}</td>
+      <td>
+        <div class="score-bar">
+          <div class="score-track"><div class="score-fill ${d.score>=80?'high':d.score>=60?'mid':'low'}" style="width:${d.score}%"></div></div>
+          <span class="score-num" style="color:${scoreColor(d.score)}">${d.score}</span>
+        </div>
+      </td>
+    </tr>
+  `).join('');
+}
+
+// ── FILTERS ──
+let sy_net_filter='all', md_proto_filter='all', sd_type_filter='all';
+function filterSY(btn,type,val){
+  document.querySelectorAll('#tab-stableyield .filter-btn').forEach(b=>b.classList.remove('active'));
+  btn.classList.add('active'); sy_net_filter=val;
+  renderSY(val==='all'?SY_DATA:SY_DATA.filter(d=>d.net===val));
+}
+function filterMD(btn,type,val){
+  document.querySelectorAll('#tab-mundodefi .filter-btn').forEach(b=>b.classList.remove('active'));
+  btn.classList.add('active'); md_proto_filter=val;
+  renderMD(val==='all'?MD_DATA:MD_DATA.filter(d=>d.proto===val));
+}
+function filterSD(btn,type,val){
+  document.querySelectorAll('#tab-superdefi .filter-btn').forEach(b=>b.classList.remove('active'));
+  btn.classList.add('active'); sd_type_filter=val;
+  renderSD(val==='all'?SD_DATA:SD_DATA.filter(d=>d.type===val||
+    (val==='high'&&d.sapy>4)||(val==='stable'&&d.type==='stable')));
+}
+
+// ── SIMULATORS ──
+function calcSY(){
+  const v=parseFloat(document.getElementById('sy-sim-val').value)||10000;
+  const a=parseFloat(document.getElementById('sy-sim-apy').value)||-1.8;
+  const d=parseInt(document.getElementById('sy-sim-days').value)||30;
+  const period = v*(a/100)*(d/365);
+  const annual = v*(a/100);
+  document.getElementById('sy-r-apy').textContent = a.toFixed(1)+'%';
+  document.getElementById('sy-r-period').textContent = '$'+period.toFixed(2);
+  document.getElementById('sy-r-annual').textContent = '$'+annual.toFixed(2);
+  document.getElementById('sy-r-profit').textContent = (a<0?'+ ':'')+' $'+Math.abs(period).toFixed(2);
+  document.getElementById('sy-results').style.display='grid';
+}
+function calcMD(){
+  const v=parseFloat(document.getElementById('md-sim-val').value)||10000;
+  const s=parseFloat(document.getElementById('md-sim-spread').value)||3.2;
+  const d=parseInt(document.getElementById('md-sim-days').value)||30;
+  const period = v*(s/100)*(d/365);
+  const annual = v*(s/100);
+  document.getElementById('md-r-spread').textContent = s.toFixed(1)+'%';
+  document.getElementById('md-r-period').textContent = '$'+period.toFixed(2);
+  document.getElementById('md-r-annual').textContent = '$'+annual.toFixed(2);
+  document.getElementById('md-r-profit').textContent = '$'+period.toFixed(2);
+  document.getElementById('md-results').style.display='grid';
+}
+function calcSD(){
+  const v=parseFloat(document.getElementById('sd-sim-val').value)||10000;
+  const d=parseInt(document.getElementById('sd-sim-days').value)||30;
+  const [sapy] = document.getElementById('sd-sim-asset').value.split(',').map(parseFloat);
+  const reinv = document.getElementById('sd-reinv-check').checked ? 4.2 : 0;
+  const total_apy = sapy + reinv;
+  const period = v*(sapy/100)*(d/365);
+  const reinv_earn = v*(reinv/100)*(d/365);
+  const total = period + reinv_earn;
+  document.getElementById('sd-r-sapy').textContent = sapy.toFixed(1)+'%';
+  document.getElementById('sd-r-period').textContent = '$'+period.toFixed(2);
+  document.getElementById('sd-r-reinv').textContent = '$'+reinv_earn.toFixed(2);
+  document.getElementById('sd-r-total').textContent = '$'+total.toFixed(2);
+  document.getElementById('sd-results').style.display='grid';
+}
+
+// ── INIT ──
+renderSY(SY_DATA);
+renderMD(MD_DATA);
+renderSD(SD_DATA);
+
+// live ticker simulation
+setInterval(()=>{
+  SY_DATA.forEach(d=>{ d.util = Math.min(99,Math.max(30, d.util + (Math.random()-.5)*2)); });
+  MD_DATA.forEach(d=>{ d.spread = Math.max(0.5, d.spread + (Math.random()-.5)*0.1); });
+}, 5000);
+</script>
+</body>
+</html>
